@@ -1,0 +1,109 @@
+$ bash practice.sh
+
+
+=================== Set up the repository ===================
+
+=================== Create and resolve a merge conflict ===================
+
+$ git switch -c feature-status
+Switched to a new branch 'feature-status'
+
+$ git switch main
+Switched to branch 'main'
+$ git merge feature-status
+Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+Automatic merge failed; fix conflicts and then commit the result.
+# Git Learning Log
+
+<<<<<<< HEAD
+Status: published
+=======
+Status: in review
+>>>>>>> feature-status
+
+$ git add README.md
+
+$ git log --oneline --graph -5
+*   fefe110 Merge feature-status: keep published, note review
+|\  
+| * a05d63d Set status to in review
+* | 58a5248 Set status to published
+|/  
+* 6d7ab8a Initial commit
+
+=================== Rebase a feature branch onto main ===================
+
+$ git switch -c feature-notes
+Switched to a new branch 'feature-notes'
+
+$ git switch main
+Switched to branch 'main'
+
+$ git switch feature-notes
+Switched to branch 'feature-notes'
+
+$ git rebase main
+Rebasing (1/1)
+Successfully rebased and updated refs/heads/feature-notes.
+
+$ git log --oneline --graph -4
+* 82bd03a Add rebasing note
+* 424b8fa Add license
+*   fefe110 Merge feature-status: keep published, note review
+|\  
+| * a05d63d Set status to in review
+OK: straight-line history, no merge commits
+
+=================== Clean up commits with interactive rebase (squash) ===================
+
+$ git log --oneline -4
+1ef4a33 more fixes
+89c7274 fix typo
+8277198 wip
+82bd03a Add rebasing note
+
+$ git rebase -i HEAD~4
+Rebasing (2/4)
+Rebasing (3/4)
+Rebasing (4/4)
+[detached HEAD b50c895] Add rebasing notes
+ Date: Thu Jan 1 09:00:00 2026 -0600
+ 1 file changed, 4 insertions(+)
+ create mode 100644 notes.md
+Successfully rebased and updated refs/heads/feature-notes.
+
+$ git log --oneline -3
+b50c895 Add rebasing notes
+424b8fa Add license
+fefe110 Merge feature-status: keep published, note review
+commits on feature-notes not on main: 1
+
+=================== Secret mission: git stash ===================
+
+$ git stash push -m WIP notes
+Saved working directory and index state On feature-notes: WIP notes
+
+$ git stash list
+stash@{0}: On feature-notes: WIP notes
+
+$ git switch main
+Switched to branch 'main'
+
+$ git switch feature-notes
+Switched to branch 'feature-notes'
+
+$ git stash pop
+On branch feature-notes
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   notes.md
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (bf1a42547ccff2eb8f1f39299a6a14448e8637bf)
+
+$ git status --short
+ M notes.md
+
+[exit code 0]
